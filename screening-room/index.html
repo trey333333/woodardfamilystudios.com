@@ -20,6 +20,10 @@
     button:disabled { opacity: .65; cursor: wait; }
     :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
     audio, video { display: block; width: 100%; margin: 12px 0; max-height: 60vh; }
+    footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid #9d774d; }
+    footer nav { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+    footer a { color: #ffda92; }
+    footer p { margin-bottom: 0; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -48,6 +52,13 @@
     </section>
     <p id="status" role="status"></p>
     <button id="sign-out" type="button" hidden>Sign out</button>
+    <footer>
+      <nav aria-label="Studio links">
+        <a href="/">Woodard Family Studios home</a>
+        <a href="mailto:woodardfamilystudios@gmail.com?subject=WFS%20Screening%20Group%20invitation%20request&amp;body=Name%3A%0D%0AInterested%20in%20audio%2C%20video%2C%20or%20both%3A%0D%0AWhy%20would%20you%20like%20to%20join%3F%0D%0A">Request an invitation</a>
+      </nav>
+      <p>Invitation requests open in your email app. The studio reviews each request.</p>
+    </footer>
   </main>
   <script src="screening.js" type="module"></script>
 </body>
