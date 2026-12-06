@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>WFS Screening Room</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; color: #f8eddf; background: repeating-linear-gradient(90deg, #210c15, #471324 8%, #210c15 16%); font: 17px/1.5 Georgia, serif; }
+    main { width: min(100%, 720px); padding: clamp(24px, 6vw, 60px); background: #190f14; border: 4px double #d3a66a; border-radius: 14px; }
+    header { text-align: center; color: #ffda92; }
+    h1 { font-size: clamp(2.25rem, 8vw, 4.25rem); margin: .2em 0 .5em; line-height: 1; }
+    header p { font: .75rem/1.5 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .2em; }
+    form { display: grid; gap: 8px; }
+    form button { justify-self: start; }
+    input, textarea, button { padding: .65rem; font: inherit; border-radius: 4px; }
+    textarea { min-height: 7rem; }
+    button { background: #ffda92; color: #261017; border: 0; font-weight: bold; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    audio, video { display: block; width: 100%; margin: 12px 0; max-height: 60vh; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header><p>Woodard Family Studios Presents</p><h1>WFS Screening Room</h1></header>
+    <button id="enter" type="button" disabled>Enter the Screening Room</button>
+    <form id="sign-in" hidden>
+      <label for="email">Email address on your invitation</label>
+      <input id="email" type="email" required autocomplete="email">
+      <button>Send sign-in link</button>
+    </form>
+    <section id="premiere" hidden aria-labelledby="title">
+      <p id="room"></p>
+      <h2 id="title"></h2>
+      <button id="play" type="button">Play premiere</button>
+      <div id="player"></div>
+      <form id="feedback" hidden>
+        <h3>Initial Thoughts</h3>
+        <label for="rating">Overall rating (1–10)</label>
+        <input id="rating" type="number" min="1" max="10" step="1" required>
+        <label for="thoughts" id="prompt">What stood out on your first play?</label>
+        <textarea id="thoughts" required maxlength="4000"></textarea>
+        <button>Save Initial Thoughts</button>
+      </form>
+    </section>
+    <p id="status" role="status"></p>
+    <button id="sign-out" type="button" hidden>Sign out</button>
+  </main>
+  <script src="screening.js" type="module"></script>
+</body>
+</html>
