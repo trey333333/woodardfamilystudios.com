@@ -21,6 +21,11 @@
     #enter { display: block; margin-inline: auto; }
     :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
     audio, video { display: block; width: 100%; margin: 12px 0; max-height: 60vh; }
+    .replay-dock { position: sticky; top: 0; z-index: 1; background: #190f14; padding-block: 8px; }
+    .replay-dock audio { margin: 0; }
+    #listening-feedback input[type="number"] { width: 8rem; }
+    #listening-questions { display: grid; gap: 8px; }
+    #listening-feedback h4 { margin-bottom: 0; }
     footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid #9d774d; }
     footer nav { display: flex; flex-wrap: wrap; gap: 10px 20px; }
     footer a { color: #ffda92; }
@@ -40,8 +45,10 @@
     <section id="premiere" hidden aria-labelledby="title">
       <p id="room"></p>
       <h2 id="title"></h2>
-      <button id="play" type="button">Play premiere</button>
-      <div id="player"></div>
+      <div id="playback">
+        <button id="play" type="button">Play premiere</button>
+        <div id="player"></div>
+      </div>
       <form id="feedback" hidden>
         <h3>Initial Thoughts</h3>
         <label for="rating">Overall rating (1–10)</label>
@@ -50,6 +57,14 @@
         <textarea id="thoughts" required maxlength="4000"></textarea>
         <button>Save Initial Thoughts</button>
       </form>
+      <form id="listening-feedback" hidden>
+        <h3>New Song Listening Feedback</h3>
+        <p>Use the player above while you answer. Rate each item from 1 to 10, or leave it blank if you’re unsure.</p>
+        <div id="listening-questions"></div>
+        <button>Save Listening Feedback</button>
+        <p id="listening-status" role="status"></p>
+      </form>
+      <p id="listening-saved" role="status" hidden>Thank you. Your listening feedback is saved.</p>
     </section>
     <p id="status" role="status"></p>
     <button id="sign-out" type="button" hidden>Sign out</button>
