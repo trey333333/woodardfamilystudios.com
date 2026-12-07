@@ -1,6 +1,9 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 const roomUrl = 'https://woodardfamilystudios.com/screening-room/';
+const ticket = new URLSearchParams(location.search).get('premiere');
+const validTicket = ticket !== null && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(ticket);
+const signInRedirect = validTicket ? `${roomUrl}?premiere=${ticket}` : roomUrl;
 const callback = new URLSearchParams(location.hash.slice(1));
 const callbackError = callback.get('error_code') ?? callback.get('error');
 if (callbackError) history.replaceState(history.state, '', location.pathname + location.search);
@@ -35,7 +38,7 @@ signIn.onsubmit = async (event) => {
   try {
     const { error } = await client.auth.signInWithOtp({
       email: byId('email').value.trim().toLowerCase(),
-      options: { shouldCreateUser: false, emailRedirectTo: roomUrl },
+      options: { shouldCreateUser: false, emailRedirectTo: signInRedirect },
     });
     if (!error) {
       retryAfter = 60000;
@@ -155,10 +158,14 @@ async function openRoom(session) {
     status.textContent = memberError ? 'The Screening Room is unavailable.' : 'This account has no Screening Room invitation.';
     return;
   }
-  const { data: current, error } = await client.from('screening_premieres')
-    .select('id, title, kind, object_path').eq('is_open', true).maybeSingle();
+  const query = client.from('screening_premieres')
+    .select('id, title, kind, object_path').eq('is_open', true);
+  if (validTicket) query.eq('id', ticket);
+  const { data: current, error } = await query.maybeSingle();
   if (error || !current) {
-    status.textContent = error ? 'The Screening Room is unavailable.' : 'There is no premiere open right now.';
+    status.textContent = error ? 'The Screening Room is unavailable.'
+      : validTicket ? 'This premiere is closed or is no longer available.'
+      : 'There is no premiere open right now.';
     return;
   }
   const { data: initial, error: lookupError } = await client.from('screening_feedback')
@@ -244,7 +251,10 @@ async function openRoom(session) {
 }
 
 const { data: { session }, error } = await client.auth.getSession();
-if (session) {
+if (ticket !== null && !validTicket) {
+  enter.hidden = true;
+  status.textContent = 'This premiere ticket is invalid. Please check the link in your invitation.';
+} else if (session) {
   enter.hidden = true;
   await openRoom(session);
 } else if (callbackError || error) {
