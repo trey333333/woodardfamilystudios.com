@@ -1,5 +1,10 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
+const roomUrl = 'https://woodardfamilystudios.com/screening-room/';
+const callback = new URLSearchParams(location.hash.slice(1));
+const callbackError = callback.get('error_code') ?? callback.get('error');
+if (callbackError) history.replaceState(history.state, '', location.pathname + location.search);
+
 const client = createClient(
   'https://fhugcetgcomvdxwubpbr.supabase.co',
   'sb_publishable_cTTJrHCH3lvRlygzckkclQ_O5Pe2yQb',
@@ -13,6 +18,7 @@ const play = byId('play');
 const player = byId('player');
 const feedback = byId('feedback');
 const status = byId('status');
+const sendLink = signIn.querySelector('button');
 
 enter.onclick = () => {
   enter.hidden = true;
@@ -22,13 +28,30 @@ enter.onclick = () => {
 
 signIn.onsubmit = async (event) => {
   event.preventDefault();
-  const { error } = await client.auth.signInWithOtp({
-    email: byId('email').value.trim().toLowerCase(),
-    options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname },
-  });
-  status.textContent = error
-    ? 'Could not send a sign-in link. Check your invitation address or contact the studio.'
-    : 'Check your email for a sign-in link.';
+  if (sendLink.disabled) return;
+  sendLink.disabled = true;
+  status.textContent = 'Sending your sign-in link…';
+  let retryAfter = 0;
+  try {
+    const { error } = await client.auth.signInWithOtp({
+      email: byId('email').value.trim().toLowerCase(),
+      options: { shouldCreateUser: false, emailRedirectTo: roomUrl },
+    });
+    if (!error) {
+      retryAfter = 60000;
+      status.textContent = 'Check your email for a sign-in link. You can request another in one minute.';
+    } else if (error.status === 429 || error.code === 'over_email_send_rate_limit') {
+      retryAfter = 60000;
+      status.textContent = 'Too many sign-in requests. Check for an earlier email or try again in a minute.';
+    } else {
+      status.textContent = 'Could not send a sign-in link. Check your invitation address or contact the studio.';
+    }
+  } catch {
+    status.textContent = 'Could not reach the sign-in service. Please try again.';
+  } finally {
+    if (retryAfter) setTimeout(() => { sendLink.disabled = false; }, retryAfter);
+    else sendLink.disabled = false;
+  }
 };
 
 signOut.onclick = async () => {
@@ -45,13 +68,13 @@ async function openRoom(session) {
     return;
   }
   const { data: current, error } = await client.from('screening_premieres')
-    .select('id, title, kind, object_path').maybeSingle();
+    .select('id, title, kind, object_path').eq('is_open', true).maybeSingle();
   if (error || !current) {
     status.textContent = error ? 'The Screening Room is unavailable.' : 'There is no premiere open right now.';
     return;
   }
   const { data: initial, error: lookupError } = await client.from('screening_feedback')
-    .select('premiere_id').eq('premiere_id', current.id).maybeSingle();
+    .select('premiere_id').eq('premiere_id', current.id).eq('listener_id', session.user.id).maybeSingle();
   if (lookupError) {
     status.textContent = 'Could not load your feedback status. Please refresh.';
     return;
@@ -129,8 +152,16 @@ async function openRoom(session) {
 }
 
 const { data: { session }, error } = await client.auth.getSession();
-if (error) status.textContent = 'Your sign-in link could not be opened. Request a fresh link.';
 if (session) {
   enter.hidden = true;
   await openRoom(session);
-} else enter.disabled = false;
+} else if (callbackError || error) {
+  enter.hidden = true;
+  signIn.hidden = false;
+  status.textContent = callbackError === 'otp_expired'
+    ? 'This sign-in link is invalid or has expired. Request a fresh link below.'
+    : 'Your sign-in link could not be opened. Request a fresh link below.';
+  byId('email').focus();
+} else {
+  enter.disabled = false;
+}
