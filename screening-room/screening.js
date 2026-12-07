@@ -23,6 +23,29 @@ const feedback = byId('feedback');
 const status = byId('status');
 const sendLink = signIn.querySelector('button');
 
+const profileFields = document.createElement('fieldset');
+profileFields.hidden = true;
+profileFields.disabled = true;
+profileFields.style.cssText = 'min-inline-size:0;margin:12px 0 4px;padding:12px 16px;border:1px solid #9d774d;border-radius:6px;display:grid;gap:8px';
+const profileTitle = document.createElement('legend');
+profileTitle.textContent = 'About You';
+const profileHint = document.createElement('small');
+profileHint.id = 'profile-hint';
+profileHint.textContent = 'We only ask once. Your name is saved with your private studio feedback and linked to the email you used to sign in.';
+const nameLabel = document.createElement('label');
+nameLabel.htmlFor = 'profile-display-name';
+nameLabel.textContent = 'Your name';
+const profileName = document.createElement('input');
+profileName.id = 'profile-display-name';
+profileName.type = 'text';
+profileName.autocomplete = 'name';
+profileName.maxLength = 100;
+profileName.required = true;
+profileName.setAttribute('aria-describedby', profileHint.id);
+profileName.addEventListener('input', () => profileName.setCustomValidity(''));
+profileFields.append(profileTitle, profileHint, nameLabel, profileName);
+feedback.prepend(profileFields);
+
 enter.onclick = () => {
   enter.hidden = true;
   signIn.hidden = false;
@@ -175,6 +198,24 @@ async function openRoom(session) {
     return;
   }
   let canReplay = Boolean(initial);
+  let needsProfile = false;
+
+  async function showInitialFeedback() {
+    status.textContent = 'Loading your feedback form…';
+    try {
+      const { data: profile, error: profileError } = await client.from('screening_guest_profiles')
+        .select('user_id').eq('user_id', session.user.id).maybeSingle();
+      if (profileError) throw profileError;
+      needsProfile = !profile;
+      profileFields.disabled = !needsProfile;
+      profileFields.hidden = !needsProfile;
+      status.textContent = '';
+      feedback.hidden = false;
+      (needsProfile ? profileName : byId('rating')).focus();
+    } catch {
+      status.textContent = 'Could not load your feedback form. Refresh to try again; you won’t have to replay.';
+    }
+  }
   const watchedKey = `wfs-first-play:${session.user.id}:${current.id}`;
   const video = current.kind === 'video';
   byId('room').textContent = video ? 'Video Room · Now Screening' : 'Audio Room · Now Screening';
@@ -187,7 +228,7 @@ async function openRoom(session) {
   if (canReplay && !video) await showListeningForm(current.id, session.user.id);
   if (!canReplay && localStorage.getItem(watchedKey)) {
     play.hidden = true;
-    feedback.hidden = false;
+    await showInitialFeedback();
   }
 
   play.onclick = async () => {
@@ -211,8 +252,7 @@ async function openRoom(session) {
       if (!canReplay) {
         player.replaceChildren();
         localStorage.setItem(watchedKey, 'yes');
-        feedback.hidden = false;
-        byId('rating').focus();
+        void showInitialFeedback();
       } else if (video) {
         player.replaceChildren();
         play.hidden = false;
@@ -229,16 +269,27 @@ async function openRoom(session) {
   feedback.onsubmit = async (event) => {
     event.preventDefault();
     const submit = feedback.querySelector('button');
-    submit.disabled = true;
-    const { error: saveError } = await client.from('screening_feedback').insert({
-      premiere_id: current.id,
-      rating: Number(byId('rating').value),
-      thoughts: byId('thoughts').value.trim(),
-    });
-    submit.disabled = false;
-    if (saveError) {
-      status.textContent = 'Initial Thoughts could not be saved. Check your response and try again, or refresh if you already submitted it.';
+    if (submit.disabled) return;
+    const displayName = needsProfile ? profileName.value.trim() : null;
+    if (needsProfile && !displayName) {
+      profileName.setCustomValidity('Please enter your name.');
+      profileName.reportValidity();
       return;
+    }
+    submit.disabled = true;
+    try {
+      const { error } = await client.rpc('submit_screening_initial_feedback', {
+        p_premiere_id: current.id,
+        p_rating: Number(byId('rating').value),
+        p_thoughts: byId('thoughts').value.trim(),
+        p_display_name: displayName,
+      });
+      if (error) throw error;
+    } catch {
+      status.textContent = 'Your feedback couldn’t be saved. Your answers are still here. Try again, or refresh if you already submitted.';
+      return;
+    } finally {
+      submit.disabled = false;
     }
     canReplay = true;
     feedback.hidden = true;
