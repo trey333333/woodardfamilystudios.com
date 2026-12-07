@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Screening Room Invite Links</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #190f14; color: #f8eddf; font: 17px/1.5 system-ui, sans-serif; }
+    main { max-width: 660px; margin: 5vh auto; }
+    h1, a { color: #ffda92; }
+    form { display: grid; gap: 8px; margin: 24px 0; }
+    button, input { padding: 10px; font: inherit; border-radius: 5px; }
+    button { justify-self: start; border: 0; background: #ffda92; color: #190f14; cursor: pointer; }
+    button:disabled { opacity: .65; }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    ul { padding: 0; list-style: none; }
+    li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px solid #936a4c; padding-block: 12px; }
+    li strong { flex: 1 1 12rem; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Screening Room Invite Links</h1>
+    <form id="sign-in" hidden>
+      <label for="email">Owner email address</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <button>Send sign-in link</button>
+    </form>
+    <section id="vault" aria-label="Saved invite links" hidden>
+      <form id="add-link">
+        <label for="label">Name or label</label>
+        <input id="label" maxlength="160" required>
+        <label for="url">Invite link</label>
+        <input id="url" type="url" maxlength="4096" autocomplete="off" required>
+        <button>Save link</button>
+      </form>
+      <ul id="links"></ul>
+    </section>
+    <p id="status" role="status">Checking access…</p>
+    <button id="sign-out" type="button" hidden>Sign out</button>
+  </main>
+  <script type="module" src="invites.js"></script>
+</body>
+</html>
