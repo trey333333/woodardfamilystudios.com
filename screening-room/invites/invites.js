@@ -11,6 +11,134 @@ const signIn = byId('sign-in');
 const vault = byId('vault');
 const list = byId('links');
 const addLink = byId('add-link');
+const feedbackPanel = byId('feedback-panel');
+const showInvites = byId('show-invites');
+const showFeedback = byId('show-feedback');
+const premiereChoice = byId('premiere-choice');
+const feedbackStatus = byId('feedback-status');
+const exportPerformance = byId('export-performance');
+const responses = byId('responses');
+const ratingLabels = {
+  enjoyment: 'Enjoyment', memorable: 'Memorability', listen_again: 'Listen again',
+  vocal_clarity: 'Vocal clarity', recommend: 'Recommend', playlist: 'Add to playlist',
+};
+const noteLabels = {
+  feeling: 'How it made them feel', favorite_moment: 'Most memorable moment',
+  attention: 'Where attention dropped', suggested_change: 'Suggested change',
+};
+let premieres = [];
+
+function average(values) {
+  const scores = values.filter((value) => Number.isInteger(value) && value >= 1 && value <= 10);
+  return scores.length ? (scores.reduce((sum, value) => sum + value, 0) / scores.length).toFixed(2) : '';
+}
+
+function showResponses() {
+  const premiere = premieres.find(({ id }) => id === premiereChoice.value);
+  responses.replaceChildren();
+  if (!premiere) return;
+
+  const summary = document.createElement('p');
+  const initialAverage = average(premiere.responses.map((response) => response.initial_rating));
+  const fullCount = premiere.responses.filter((response) => response.listening_at).length;
+  const totals = [`${premiere.responses.length} initial responses`];
+  if (premiere.kind === 'audio') totals.push(`${fullCount} full listening responses`);
+  if (initialAverage) totals.push(`Average initial rating ${initialAverage}/10`);
+  summary.textContent = totals.join(' · ');
+  responses.append(summary);
+
+  for (const response of premiere.responses) {
+    const details = document.createElement('details');
+    const title = document.createElement('summary');
+    title.textContent = `${response.listener} · ${response.initial_rating}/10`;
+    const initial = document.createElement('h3');
+    initial.textContent = 'Initial Thoughts';
+    const thoughts = document.createElement('p');
+    thoughts.textContent = response.initial_thoughts;
+    details.append(title, initial, thoughts);
+    if (premiere.kind === 'audio') {
+      const listening = document.createElement('h3');
+      listening.textContent = 'Full Listening Feedback';
+      details.append(listening);
+      if (response.answers) {
+        const answers = document.createElement('dl');
+        for (const [key, label] of Object.entries({ ...ratingLabels, ...noteLabels })) {
+          if (response.answers[key] == null) continue;
+          const question = document.createElement('dt');
+          const answer = document.createElement('dd');
+          question.textContent = label;
+          answer.textContent = String(response.answers[key]);
+          answers.append(question, answer);
+        }
+        details.append(answers);
+      } else {
+        const pending = document.createElement('p');
+        pending.textContent = 'Awaiting full listening feedback.';
+        details.append(pending);
+      }
+    }
+    responses.append(details);
+  }
+}
+
+async function loadFeedback() {
+  feedbackStatus.textContent = 'Loading premiere feedback…';
+  premiereChoice.disabled = true;
+  exportPerformance.disabled = true;
+  responses.replaceChildren();
+  const { data, error } = await client.rpc('screening_owner_feedback');
+  if (error) {
+    feedbackStatus.textContent = 'Could not load feedback. If setup is complete, try opening Feedback again.';
+    return;
+  }
+  premieres = data;
+  const previous = premiereChoice.value;
+  premiereChoice.replaceChildren(...premieres.map((premiere) => new Option(
+    `${premiere.title} · ${premiere.kind} · ${premiere.is_open ? 'Open' : 'Closed'}`, premiere.id,
+  )));
+  if (premieres.some(({ id }) => id === previous)) premiereChoice.value = previous;
+  premiereChoice.disabled = !premieres.length;
+  exportPerformance.disabled = !premieres.length;
+  feedbackStatus.textContent = premieres.length ? '' : 'No premieres to review yet.';
+  showResponses();
+}
+
+function showPanel(feedbackSelected) {
+  vault.hidden = feedbackSelected;
+  feedbackPanel.hidden = !feedbackSelected;
+  showInvites.setAttribute('aria-pressed', String(!feedbackSelected));
+  showFeedback.setAttribute('aria-pressed', String(feedbackSelected));
+  if (feedbackSelected) return loadFeedback();
+}
+
+showInvites.onclick = () => showPanel(false);
+showFeedback.onclick = () => showPanel(true);
+premiereChoice.onchange = showResponses;
+
+exportPerformance.onclick = () => {
+  const columns = ['Premiere ID', 'Premiere', 'Media type', 'Status', 'Initial responses',
+    'Full listening responses', 'Average initial rating (1–10)',
+    ...Object.values(ratingLabels).map((label) => `Average ${label.toLowerCase()} (1–10)`),
+  ];
+  const rows = premieres.map(({ id, title, kind, is_open, responses: entries }) => [
+    id, title, kind, is_open ? 'Open' : 'Closed', entries.length,
+    kind === 'audio' ? entries.filter((entry) => entry.listening_at).length : '',
+    average(entries.map((entry) => entry.initial_rating)),
+    ...Object.keys(ratingLabels).map((key) => average(entries.map((entry) => entry.answers?.[key]))),
+  ]);
+  const encodeCell = (cell) => {
+    const value = String(cell);
+    const safe = /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(value) ? `'${value}` : value;
+    return `"${safe.replaceAll('"', '""')}"`;
+  };
+  const csv = [columns, ...rows].map((row) => row.map(encodeCell).join(',')).join('\r\n');
+  const download = document.createElement('a');
+  const objectUrl = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+  download.href = objectUrl;
+  download.download = 'wfs-premiere-performance.csv';
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+};
 
 signIn.onsubmit = async (event) => {
   event.preventDefault();
@@ -104,6 +232,7 @@ if (!session) {
   if (error) status.textContent = 'The invite link page is unavailable.';
   else if (!owner) status.textContent = 'This account does not have access to the invite links.';
   else {
+    byId('owner-nav').hidden = false;
     vault.hidden = false;
     await loadLinks();
   }
