@@ -60,6 +60,94 @@ signOut.onclick = async () => {
   else location.reload();
 };
 
+async function showListeningForm(premiereId, listenerId) {
+  const form = byId('listening-feedback');
+  const fields = byId('listening-questions');
+  const message = byId('listening-status');
+  const { data: submitted, error } = await client.from('screening_listening_feedback')
+    .select('premiere_id').eq('premiere_id', premiereId).eq('listener_id', listenerId).maybeSingle();
+  if (error) {
+    status.textContent = 'Replay is available. The listening form could not be loaded.';
+    return;
+  }
+  if (submitted) {
+    byId('listening-saved').hidden = false;
+    return;
+  }
+
+  const ratings = {
+    enjoyment: 'Overall enjoyment',
+    memorable: 'How memorable was the song?',
+    listen_again: 'How likely are you to listen again?',
+    vocal_clarity: 'How clearly do the vocals or lyrics come through?',
+    recommend: 'Would you recommend this song?',
+    playlist: 'Would you add it to your playlist?',
+  };
+  const notes = {
+    feeling: 'How did the song make you feel?',
+    favorite_moment: 'Which moment stayed with you most, and why?',
+    attention: 'Did any part lose your attention or feel unclear?',
+    suggested_change: 'What one thing would you change before release?',
+  };
+
+  const addFields = (headingText, questions, numeric) => {
+    const heading = document.createElement('h4');
+    heading.textContent = headingText;
+    fields.append(heading);
+    for (const [name, question] of Object.entries(questions)) {
+      const input = document.createElement(numeric ? 'input' : 'textarea');
+      input.name = name;
+      input.id = `listening-${name}`;
+      if (numeric) {
+        input.type = 'number';
+        input.min = '1';
+        input.max = '10';
+        input.step = '1';
+      } else input.maxLength = 1500;
+      const label = document.createElement('label');
+      label.htmlFor = input.id;
+      label.textContent = question;
+      fields.append(label, input);
+    }
+  };
+
+  fields.replaceChildren();
+  addFields('Quick Ratings', ratings, true);
+  addFields('Listening Notes', notes, false);
+  byId('playback').classList.add('replay-dock');
+  form.hidden = false;
+
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const submit = form.querySelector('button');
+    if (submit.disabled) return;
+    const answers = Object.fromEntries(
+      Array.from(new FormData(form), ([name, value]) => [name, value.trim()])
+        .filter(([, value]) => value)
+        .map(([name, value]) => [name, Object.hasOwn(ratings, name) ? Number(value) : value]),
+    );
+    if (!Object.keys(answers).length) {
+      message.textContent = 'Answer at least one question before saving.';
+      return;
+    }
+    submit.disabled = true;
+    const { error: saveError } = await client.from('screening_listening_feedback').insert({
+      premiere_id: premiereId,
+      answers,
+    });
+    submit.disabled = false;
+    if (saveError && saveError.code !== '23505') {
+      message.textContent = 'Could not save your listening feedback. Your answers are still here. Please try again.';
+      return;
+    }
+    form.hidden = true;
+    byId('playback').classList.remove('replay-dock');
+    const confirmation = byId('listening-saved');
+    confirmation.textContent = saveError ? 'Your listening feedback was already submitted.' : 'Thank you. Your listening feedback is saved.';
+    confirmation.hidden = false;
+  };
+}
+
 async function openRoom(session) {
   signOut.hidden = false;
   const { data: member, error: memberError } = await client.rpc('is_screening_member');
@@ -89,6 +177,7 @@ async function openRoom(session) {
     : 'What stuck with you, and what would you change?';
   premiere.hidden = false;
   play.textContent = canReplay ? 'Replay premiere' : 'Play premiere';
+  if (canReplay && !video) await showListeningForm(current.id, session.user.id);
   if (!canReplay && localStorage.getItem(watchedKey)) {
     play.hidden = true;
     feedback.hidden = false;
@@ -112,12 +201,14 @@ async function openRoom(session) {
     play.hidden = true;
     player.replaceChildren(media);
     media.addEventListener('ended', () => {
-      player.replaceChildren();
-      if (canReplay) play.hidden = false;
-      else {
+      if (!canReplay) {
+        player.replaceChildren();
         localStorage.setItem(watchedKey, 'yes');
         feedback.hidden = false;
         byId('rating').focus();
+      } else if (video) {
+        player.replaceChildren();
+        play.hidden = false;
       }
     }, { once: true });
     media.addEventListener('error', () => {
@@ -148,6 +239,7 @@ async function openRoom(session) {
     play.hidden = false;
     status.textContent = 'Initial Thoughts saved. Replay is now available.';
     play.focus();
+    if (!video) await showListeningForm(current.id, session.user.id);
   };
 }
 
