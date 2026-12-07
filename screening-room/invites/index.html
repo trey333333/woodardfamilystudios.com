@@ -19,6 +19,14 @@
     ul { padding: 0; list-style: none; }
     li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px solid #936a4c; padding-block: 12px; }
     li strong { flex: 1 1 12rem; overflow-wrap: anywhere; }
+    .owner-nav { display: flex; gap: 10px; margin-block: 20px; }
+    .owner-nav button[aria-pressed="false"] { background: #f8eddf; }
+    .feedback-controls { display: grid; gap: 8px; }
+    .feedback-controls select { padding: 10px; font: inherit; border-radius: 5px; }
+    #responses details { border-top: 1px solid #936a4c; padding-block: 12px; overflow-wrap: anywhere; }
+    #responses summary { cursor: pointer; color: #ffda92; }
+    #responses p, #responses dd { white-space: pre-wrap; }
+    #responses dt { font-weight: bold; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -30,6 +38,10 @@
       <input id="email" type="email" autocomplete="email" required>
       <button>Send sign-in link</button>
     </form>
+    <nav id="owner-nav" class="owner-nav" aria-label="Studio tools" hidden>
+      <button id="show-invites" type="button" aria-pressed="true" aria-controls="vault">Invite Links</button>
+      <button id="show-feedback" type="button" aria-pressed="false" aria-controls="feedback-panel">Feedback</button>
+    </nav>
     <section id="vault" aria-label="Saved invite links" hidden>
       <form id="add-link">
         <label for="label">Name or label</label>
@@ -39,6 +51,16 @@
         <button>Save link</button>
       </form>
       <ul id="links"></ul>
+    </section>
+    <section id="feedback-panel" aria-labelledby="feedback-heading" hidden>
+      <h2 id="feedback-heading">Premiere Feedback</h2>
+      <div class="feedback-controls">
+        <label for="premiere-choice">Premiere</label>
+        <select id="premiere-choice" disabled></select>
+        <button id="export-performance" type="button" disabled>Download Performance CSV</button>
+      </div>
+      <p id="feedback-status" role="status"></p>
+      <div id="responses"></div>
     </section>
     <p id="status" role="status">Checking access…</p>
     <button id="sign-out" type="button" hidden>Sign out</button>
