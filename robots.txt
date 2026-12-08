@@ -1,0 +1,3 @@
+User-agent: *
+
+Sitemap: https://woodardfamilystudios.com/sitemap.xml

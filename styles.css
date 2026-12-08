@@ -55,3 +55,43 @@ h3{font-size:clamp(2.3rem,4vw,4.2rem)}.feature-copy>p:not(.eyebrow){margin:1.1re
 .more-links{display:flex;flex-wrap:wrap;gap:0 1.6rem}
 .download-strip{display:flex;justify-content:space-between;align-items:center;gap:1.3rem;padding-block:1.8rem 2.3rem;border-top:1px solid var(--line)}.download-strip h2{font-size:clamp(2rem,4vw,3rem)}.download-strip p:not(.eyebrow){color:var(--muted);margin:.5rem 0 0}.footer nav{flex-wrap:wrap}
 @media(max-width:700px){.download-strip{align-items:flex-start;flex-direction:column}.bar nav{flex-wrap:wrap}}
+
+/* Music-first homepage */
+.bar{padding-block:.45rem}
+.bar nav{flex-wrap:wrap;gap:.05rem clamp(.65rem,2.5vw,1.7rem)}
+.bar nav a,.footer nav a{display:inline-flex;align-items:center;min-height:44px}
+.intro{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);padding-block:clamp(1.75rem,4.5vw,3.8rem)}
+.intro h1{font-size:clamp(2.75rem,6vw,5.6rem)}
+.intro-actions,.bills-actions{display:flex;flex-wrap:wrap;gap:.55rem}
+.feature-preview{margin:0;min-width:0}
+.feature-player,.feature-play{display:block;position:relative;aspect-ratio:16/9;background:#0b0f10}
+.feature-player iframe{display:block;width:100%;height:100%;border:0}
+.play-mark{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:3.75rem;height:3.75rem;padding-left:.16rem;border-radius:50%;border:1px solid var(--copper);background:#151515ec;color:var(--copper);font-size:1.35rem;box-shadow:0 3px 16px #0008}
+.feature-play:hover .play-mark,.feature-play:focus-visible .play-mark{background:var(--copper);color:#20160f}
+.feature-preview figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.1rem 1rem;padding:.65rem 1rem}
+.feature-preview figcaption strong,.feature-preview figcaption small{display:block}
+.feature-preview figcaption small{color:var(--muted)}
+.feature-preview figcaption a,.bills-actions a{display:inline-flex;align-items:center;min-height:44px;color:var(--copper)}
+.bills-actions{gap:.15rem 1rem}
+#music.work{padding-block:clamp(2.2rem,5vw,4rem)}
+.download-strip{display:block}
+.downloads-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem 1.25rem}
+.download-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;list-style:none;padding:0;margin:1rem 0 0}
+.download-list a{display:flex;flex-direction:column;justify-content:center;min-height:54px;padding:.6rem .85rem;border:1px solid var(--line);background:#202523;text-decoration:none}
+.download-list a:hover{border-color:var(--copper)}
+.download-list a>span{color:var(--copper);font-size:.875rem}
+.studio-info{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:clamp(1.25rem,4vw,3rem)}
+.studio-banner{width:100%;height:auto;border:1px solid var(--line)}
+.footer{flex-wrap:wrap}
+.screening-link{display:inline-flex;align-items:center;min-height:44px;gap:.45rem;font-size:.875rem}
+.screening-link small{color:var(--muted)}
+@media(max-width:700px){
+  .bar{row-gap:.1rem}
+  .intro,.studio-info,.download-list{grid-template-columns:1fr}
+  .intro{gap:1.1rem;padding-block:1.4rem}
+  .intro h1{font-size:clamp(2.65rem,10.5vw,4rem)}
+  .intro .hero-lead{margin:.7rem 0 .9rem}
+  .intro-actions .button{min-height:44px;padding:.5rem .7rem;font-size:.9rem}
+  .download-list a{flex-direction:row;gap:.5rem;align-items:center;justify-content:space-between}
+}
+@media(max-width:350px){.download-list a{align-items:flex-start;flex-direction:column;gap:0}}
