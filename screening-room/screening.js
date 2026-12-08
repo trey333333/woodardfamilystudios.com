@@ -5,8 +5,12 @@ const ticket = new URLSearchParams(location.search).get('premiere');
 const validTicket = ticket !== null && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(ticket);
 const signInRedirect = validTicket ? `${roomUrl}?premiere=${ticket}` : roomUrl;
 const callback = new URLSearchParams(location.hash.slice(1));
-const callbackError = callback.get('error_code') ?? callback.get('error');
-if (callbackError) history.replaceState(history.state, '', location.pathname + location.search);
+const query = new URLSearchParams(location.search);
+const callbackError = callback.get('error_code') ?? query.get('error_code') ?? callback.get('error') ?? query.get('error');
+if (callbackError) {
+  for (const key of ['error_code', 'error', 'error_description']) query.delete(key);
+  history.replaceState(history.state, '', location.pathname + (query.size ? '?' + query.toString() : ''));
+}
 
 const client = createClient(
   'https://fhugcetgcomvdxwubpbr.supabase.co',
@@ -22,6 +26,48 @@ const player = byId('player');
 const feedback = byId('feedback');
 const status = byId('status');
 const sendLink = signIn.querySelector('button');
+const codeForm = byId('code-sign-in');
+const showCode = byId('show-code');
+const codeEmail = byId('code-email');
+const codeInput = byId('sign-in-code');
+const verifyCode = codeForm.querySelector('button');
+
+function openCodeForm() {
+  if (!codeEmail.value) codeEmail.value = byId('email').value.trim().toLowerCase();
+  codeForm.hidden = false;
+  showCode.hidden = true;
+  (codeEmail.value ? codeInput : codeEmail).focus();
+}
+showCode.onclick = openCodeForm;
+
+codeForm.onsubmit = async (event) => {
+  event.preventDefault();
+  if (verifyCode.disabled) return;
+  verifyCode.disabled = true;
+  status.textContent = 'Checking your code…';
+  try {
+    const { data, error } = await client.auth.verifyOtp({
+      email: codeEmail.value.trim().toLowerCase(),
+      token: codeInput.value.trim(),
+      type: 'email',
+    });
+    if (error || !data?.session) {
+      status.textContent = 'That code could not be used. Request a new email and use the code from the newest message.';
+      return;
+    }
+    codeInput.value = '';
+    codeForm.hidden = true;
+    signIn.hidden = true;
+    showCode.hidden = true;
+    await openRoom(data.session);
+  } catch {
+    status.textContent = 'Could not finish sign-in. Check your connection and try again.';
+    codeForm.hidden = false;
+    signIn.hidden = false;
+  } finally {
+    verifyCode.disabled = false;
+  }
+};
 
 const profileFields = document.createElement('fieldset');
 profileFields.hidden = true;
@@ -49,6 +95,7 @@ feedback.prepend(profileFields);
 enter.onclick = () => {
   enter.hidden = true;
   signIn.hidden = false;
+  showCode.hidden = false;
   byId('email').focus();
 };
 
@@ -65,7 +112,7 @@ signIn.onsubmit = async (event) => {
     });
     if (!error) {
       retryAfter = 60000;
-      status.textContent = 'Check your email for a sign-in link. You can request another in one minute.';
+      status.textContent = 'Open the newest sign-in email. Use its button, or choose ‘Use an email code instead’ here. You can request another in one minute.';
     } else if (error.status === 429 || error.code === 'over_email_send_rate_limit') {
       retryAfter = 60000;
       status.textContent = 'Too many sign-in requests. Check for an earlier email or try again in a minute.';
@@ -311,6 +358,7 @@ if (ticket !== null && !validTicket) {
 } else if (callbackError || error) {
   enter.hidden = true;
   signIn.hidden = false;
+  showCode.hidden = false;
   status.textContent = callbackError === 'otp_expired'
     ? 'This sign-in link is invalid or has expired. Request a fresh link below.'
     : 'Your sign-in link could not be opened. Request a fresh link below.';
