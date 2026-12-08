@@ -40,8 +40,17 @@
     <form id="sign-in" hidden>
       <label for="email">Email address on your invitation</label>
       <input id="email" type="email" required autocomplete="email">
-      <button>Send sign-in link</button>
+      <button>Send sign-in email</button>
     </form>
+    <form id="code-sign-in" hidden>
+      <p>If the ticket button brought you back here, use the one-time code from your newest sign-in email.</p>
+      <label for="code-email">Invitation email</label>
+      <input id="code-email" type="email" required autocomplete="email" autocapitalize="none">
+      <label for="sign-in-code">One-time code</label>
+      <input id="sign-in-code" type="text" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10">
+      <button>Verify code</button>
+    </form>
+    <button id="show-code" type="button" hidden>Use an email code instead</button>
     <section id="premiere" hidden aria-labelledby="title">
       <p id="room"></p>
       <h2 id="title"></h2>
@@ -76,6 +85,6 @@
       <p>Invitation requests open in your email app. The studio reviews each request.</p>
     </footer>
   </main>
-  <script src="screening.js?v=profile-1" type="module"></script>
+  <script src="screening.js?v=code-1" type="module"></script>
 </body>
 </html>
