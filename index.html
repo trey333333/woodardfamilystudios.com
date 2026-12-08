@@ -23,6 +23,13 @@
 <meta name="twitter:image:alt" content="Woodard Family Studios: Create, Innovate, Inspire">
 <title>Woodard Family Studios | Original Music &amp; Video</title>
 <script src="featured-player.js?v=1" defer></script>
+<style>
+.analytics-notice{position:fixed;z-index:4;right:1rem;bottom:1rem;max-width:min(26rem,calc(100% - 2rem));padding:.85rem;background:#202523;color:var(--paper);border:1px solid var(--line);border-radius:.35rem;box-shadow:0 .35rem 1.5rem #0007}
+.analytics-notice p{margin:.25rem 0 .65rem;font-size:.875rem}
+.analytics-notice button,.analytics-settings{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:.2rem;padding:.25rem .6rem;cursor:pointer;min-height:44px}
+.analytics-notice button:hover,.analytics-settings:hover{border-color:var(--copper)}
+.analytics-notice button[hidden],.analytics-notice[hidden]{display:none}
+</style>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -100,7 +107,97 @@
   <a class="brand" href="#top"><img src="assets/avatar.jpg" alt="" width="36" height="36"><span>WOODARD FAMILY<small>STUDIOS</small></span></a>
   <nav aria-label="Social and store links"><a href="https://www.youtube.com/@WoodardFamilyStudios">YouTube</a><a href="https://www.instagram.com/woodardfamilystudios/">Instagram</a><a href="https://www.tiktok.com/@woodardfamilystudios">TikTok</a><a href="https://payhip.com/WoodardFamilyStudios">Payhip</a></nav>
   <a class="screening-link" href="/screening-room/">Screening Room <small>Invite only</small></a>
+  <button id="analytics-settings" class="analytics-settings" type="button" aria-expanded="false" aria-controls="analytics-preferences">Analytics preferences</button>
   <p>&copy; 2026 Woodard Family Studios</p>
 </footer>
+<aside id="analytics-preferences" class="analytics-notice" aria-labelledby="analytics-heading" hidden>
+  <strong id="analytics-heading">Optional website analytics</strong>
+  <p>Google Analytics uses cookies to count visits and clicks on Play and free download links, only if you allow it. The Screening Room isn’t tracked. You can change your choice any time. <a href="https://policies.google.com/privacy">Google privacy information</a></p>
+  <p id="analytics-privacy-signal" hidden>Your browser’s privacy signal keeps analytics off.</p>
+  <button id="analytics-allow" type="button">Allow analytics</button>
+  <button id="analytics-decline" type="button">Decline analytics</button>
+  <button id="analytics-close" type="button">Close</button>
+</aside>
+<script>
+(() => {
+  const id = "G-1F3DMVFBG4", key = "wfs_analytics_choice", get = id => document.getElementById(id);
+  const box = get("analytics-preferences"), settings = get("analytics-settings");
+  const allowed = !navigator.globalPrivacyControl;
+  const off = {analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"};
+  let optedIn = false, initialized = false, choice;
+  window["ga-disable-" + id] = true;
+  try { choice = localStorage.getItem(key); } catch {}
+  const send = function () { (window.dataLayer ||= []).push(arguments); };
+  function start() {
+    if (!allowed || optedIn) return;
+    optedIn = true;
+    window["ga-disable-" + id] = false;
+    if (!initialized) {
+      initialized = true;
+      const page = new URL(location.href);
+      const clean = new URL("/", page.origin);
+      for (const [k,v] of page.searchParams) {
+        if (["utm_source","utm_medium","utm_campaign","utm_content"].includes(k) && /^[a-z0-9_-]{1,64}$/i.test(v))
+          clean.searchParams.set(k,v);
+      }
+      let source = "";
+      try { if (document.referrer) source = new URL(document.referrer).origin; } catch {}
+      send("consent","default",off);
+      send("consent","update",{...off,analytics_storage:"granted"});
+      send("js",new Date());
+      send("config",id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,
+        page_location:clean.href,page_referrer:source});
+      const tag = document.createElement("script");
+      tag.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      tag.async = true;
+      document.head.append(tag);
+    } else send("consent","update",{...off,analytics_storage:"granted"});
+    send("event","page_view",{send_to:id});
+  }
+  function show(focus) {
+    box.hidden=false;
+    get("analytics-allow").hidden=!allowed;
+    get("analytics-privacy-signal").hidden=allowed;
+    settings.setAttribute("aria-expanded","true");
+    if(focus) get("analytics-close").focus({preventScroll:true});
+  }
+  function close() {
+    box.hidden=true;
+    settings.setAttribute("aria-expanded","false");
+    if(box.contains(document.activeElement)) settings.focus({preventScroll:true});
+  }
+  function choose(value) {
+    try { localStorage.setItem(key,value); } catch {}
+    if (value==="allow") start();
+    else {
+      optedIn=false;
+      window["ga-disable-" + id]=true;
+      if(initialized) send("consent","update",off);
+      for (const cookie of document.cookie.split(";")) {
+        const name=cookie.split("=")[0].trim();
+        if (/^_ga(?:_[a-z0-9]+)?$/i.test(name)) {
+          for (const domain of ["","; Domain="+location.hostname])
+            document.cookie=name+"=; Max-Age=0; Path=/; Secure; SameSite=Lax"+domain;
+        }
+      }
+    }
+    close();
+  }
+  settings.addEventListener("click",()=>show(true));
+  get("analytics-close").addEventListener("click",close);
+  get("analytics-allow").addEventListener("click",()=>choose("allow"));
+  get("analytics-decline").addEventListener("click",()=>choose("decline"));
+  const songs = new Map([["https://payhip.com/b/mMPZN","why_do_we_use"],["https://payhip.com/b/KZcoL","keep_us_that_way"],["https://payhip.com/b/OKWTy","i_pay_my_bills"]]);
+  document.addEventListener("click",event=>{
+    if(!optedIn) return;
+    const link = event.target.closest?.("a");
+    if(!link) return;
+    if(link.matches(".feature-play, .feature-preview figcaption a")) send("event","music_play_click",{send_to:id,song:"why_do_we_use"});
+    if(songs.has(link.href)) send("event","song_download_click",{send_to:id,song:songs.get(link.href)});
+  },true);
+  if (choice==="allow") start();
+  else if(!choice && allowed) show(false);
+})();
+</script>
 </body>
 </html>
