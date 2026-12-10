@@ -36,6 +36,21 @@
 .christmas-theme .feature-preview{background:#1d3027;border-color:#9c6653}
 .christmas-theme #music .video-card{background:#1d3027}
 .christmas-theme #music .video-card:hover{background:#293b2e}
+
+.christmas-garland{display:none}
+.christmas-theme .christmas-garland{display:block;overflow:hidden;padding:0 1rem .95rem;text-align:center;background:linear-gradient(#142920,#142920b3);border-bottom:1px solid #b57b534f}
+.christmas-garland p{margin:.15rem 0 0;color:#fff0d3;font:clamp(1.15rem,3vw,1.65rem)/1.25 var(--serif)}
+.christmas-garland p span{display:inline-block;margin-inline:.4em;color:#efbd77;font-size:.75em}
+.christmas-lights{display:flex;justify-content:space-between;gap:.25rem;max-width:70rem;height:2.15rem;margin:0 auto;padding:0 .65rem;border-top:2px solid #6c8e72}
+.christmas-lights i{--bulb:#ff6a79;position:relative;flex:0 0 .64rem;height:.94rem;margin-top:.31rem;border-radius:47% 47% 48% 48%;background:var(--bulb);box-shadow:inset 2px 2px 4px #ffffffa6,0 0 .75rem var(--bulb);transform:rotate(-19deg)}
+.christmas-lights i:nth-child(even){transform:rotate(19deg)}
+.christmas-lights i:nth-child(4n+2){--bulb:#ffd779}
+.christmas-lights i:nth-child(4n+3){--bulb:#88e9a9}
+.christmas-lights i:nth-child(4n+4){--bulb:#8bc8ff}
+.christmas-lights i::before{content:"";position:absolute;left:15%;top:-.37rem;width:70%;height:.39rem;border-radius:2px;background:#7e9680}
+.christmas-theme .mast{background-image:radial-gradient(circle at 15% 24%,#fff2d193 0 1.5px,transparent 2px),radial-gradient(circle at 70% 58%,#fff2d175 0 1px,transparent 1.5px),radial-gradient(ellipse at 78% 15%,#244638,transparent 65%),linear-gradient(115deg,#351b24,#101e18 67%);background-size:97px 83px,137px 109px,100% 100%,100% 100%}
+@media(max-width:700px){.christmas-lights i:nth-child(n+13){display:none}}
+@media(max-width:350px){.christmas-lights i:nth-child(n+11){display:none}}
 </style>
 <script id="christmas-theme-preview-date">
 if (Date.now() < Date.parse("2027-01-01T00:00:00-06:00")) {
@@ -50,6 +65,10 @@ if (Date.now() < Date.parse("2027-01-01T00:00:00-06:00")) {
   <nav aria-label="Main navigation"><a href="#music">Music</a><a href="#stories">Series</a><a href="#follow">Socials</a><a href="#downloads">Downloads</a><a href="#studio">About</a></nav>
 </header>
 <main id="main">
+  <div class="christmas-garland">
+    <div class="christmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p><span aria-hidden="true">❄</span>Merry Christmas from Woodard Family Studios<span aria-hidden="true">❄</span></p>
+  </div>
   <section class="mast" aria-labelledby="welcome">
     <div class="wrap intro">
       <div class="intro-copy">
