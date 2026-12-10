@@ -51,6 +51,26 @@
 .christmas-theme .mast{background-image:radial-gradient(circle at 15% 24%,#fff2d193 0 1.5px,transparent 2px),radial-gradient(circle at 70% 58%,#fff2d175 0 1px,transparent 1.5px),radial-gradient(ellipse at 78% 15%,#244638,transparent 65%),linear-gradient(115deg,#351b24,#101e18 67%);background-size:97px 83px,137px 109px,100% 100%,100% 100%}
 @media(max-width:700px){.christmas-lights i:nth-child(n+13){display:none}}
 @media(max-width:350px){.christmas-lights i:nth-child(n+11){display:none}}
+
+.christmas-theme .christmas-garland{position:relative;isolation:isolate;padding-inline:clamp(2.75rem,8vw,6rem)}
+.christmas-garland p{position:relative;margin-top:.35rem}
+.christmas-ornaments{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.christmas-ornaments i{--ornament:#b82640;--shine:#ffb1ae;position:absolute;left:max(1rem,calc(50% - 35.5rem));top:2.2rem;width:1.7rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 29% 23%,var(--shine),transparent 28%),linear-gradient(151deg,transparent 45%,#ffdc919e 46% 53%,transparent 54%),var(--ornament);box-shadow:inset -.2rem -.18rem .3rem #2e091763,0 .16rem .4rem #08070581}
+.christmas-ornaments i::before{content:"";position:absolute;bottom:100%;left:50%;width:1px;height:2.2rem;background:#bf9d65}
+.christmas-ornaments i::after{content:"";position:absolute;bottom:92%;left:calc(50% - .24rem);width:.48rem;height:.32rem;border-radius:2px;background:#e7bc78}
+.christmas-ornaments i:nth-child(2){--ornament:#bf8537;--shine:#ffe4a5;left:max(3.2rem,calc(50% - 32.8rem));top:3rem;width:1.35rem}
+.christmas-ornaments i:nth-child(2)::before,.christmas-ornaments i:nth-child(3)::before{height:3rem}
+.christmas-ornaments i:nth-child(3){--ornament:#bf8537;--shine:#ffe4a5;left:auto;right:max(3.2rem,calc(50% - 32.8rem));top:3rem;width:1.35rem}
+.christmas-ornaments i:nth-child(4){left:auto;right:max(1rem,calc(50% - 35.5rem))}
+.christmas-theme .mast::after{content:"";display:block;height:5px;background:repeating-linear-gradient(125deg,#ab2944 0 8px,#fce3c4 8px 16px,#2b5b46 16px 24px,#fce3c4 24px 32px)}
+.christmas-theme .mast{background-position:0 0,37px 11px,center,center}
+@keyframes christmas-snowfall{
+  from{background-position:-22px -83px,57px -98px,center,center}
+  to{background-position:0 0,37px 11px,center,center}
+}
+@media(prefers-reduced-motion:no-preference){.christmas-theme .mast{animation:christmas-snowfall 4.8s linear both}}
+@media(max-width:850px){.christmas-ornaments i:nth-child(2),.christmas-ornaments i:nth-child(3){display:none}}
+@media(max-width:450px){.christmas-ornaments i{width:1.35rem;top:2.5rem}.christmas-garland p span{display:none}}
 </style>
 <script id="christmas-theme-preview-date">
 if (Date.now() < Date.parse("2027-01-01T00:00:00-06:00")) {
@@ -66,6 +86,7 @@ if (Date.now() < Date.parse("2027-01-01T00:00:00-06:00")) {
 </header>
 <main id="main">
   <div class="christmas-garland">
+    <div class="christmas-ornaments" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="christmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p><span aria-hidden="true">❄</span>Merry Christmas from Woodard Family Studios<span aria-hidden="true">❄</span></p>
   </div>
