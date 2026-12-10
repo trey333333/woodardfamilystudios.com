@@ -30,6 +30,18 @@
 .analytics-notice button:hover,.analytics-settings:hover{border-color:var(--copper)}
 .analytics-notice button[hidden],.analytics-notice[hidden]{display:none}
 </style>
+<style id="christmas-theme-preview">
+.christmas-theme .bar,.christmas-theme .footer{background:#142920}
+.christmas-theme .mast{background:radial-gradient(ellipse at 78% 15%,#244638,transparent 65%),linear-gradient(115deg,#351b24,#101e18 67%);border-bottom-color:#9c6653}
+.christmas-theme .feature-preview{background:#1d3027;border-color:#9c6653}
+.christmas-theme #music .video-card{background:#1d3027}
+.christmas-theme #music .video-card:hover{background:#293b2e}
+</style>
+<script id="christmas-theme-preview-date">
+if (Date.now() < Date.parse("2027-01-01T00:00:00-06:00")) {
+  document.documentElement.classList.add("christmas-theme");
+}
+</script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
