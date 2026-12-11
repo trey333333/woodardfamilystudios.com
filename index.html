@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#101717">
 <link rel="canonical" href="https://woodardfamilystudios.com/">
 <link rel="icon" href="assets/avatar.jpg" type="image/jpeg">
-<link rel="stylesheet" href="styles.css?v=music-first-1">
+<link rel="stylesheet" href="styles.css?v=christmas-2026">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Woodard Family Studios">
 <meta property="og:description" content="Original songs about working people, family, and real life. Watch the videos and download the songs free.">
@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://woodardfamilystudios.com/assets/banner-full.jpg">
 <meta name="twitter:image:alt" content="Woodard Family Studios: Create, Innovate, Inspire">
 <title>Woodard Family Studios | Original Music &amp; Video</title>
-<script src="featured-player.js?v=1" defer></script>
+<script src="featured-player.js?v=2" defer></script>
 <style>
 .analytics-notice{position:fixed;z-index:4;right:1rem;bottom:1rem;max-width:min(26rem,calc(100% - 2rem));padding:.85rem;background:#202523;color:var(--paper);border:1px solid var(--line);border-radius:.35rem;box-shadow:0 .35rem 1.5rem #0007}
 .analytics-notice p{margin:.25rem 0 .65rem;font-size:.875rem}
@@ -91,27 +91,31 @@ if (Date.now() < Date.parse("2027-01-01T00:00:00-06:00")) {
     <p><span aria-hidden="true">❄</span>Merry Christmas from Woodard Family Studios<span aria-hidden="true">❄</span></p>
   </div>
   <section class="mast" aria-labelledby="welcome">
-    <div class="wrap intro">
+    <div class="wrap intro christmas-feature">
       <div class="intro-copy">
-        <p class="eyebrow">Woodard Family Studios</p>
-        <h1 id="welcome">Songs about real life.</h1>
-        <p class="hero-lead">Original country and Southern rock about working people, family, and the things we carry home.</p>
+        <p class="eyebrow">Christmas 2026 · New release</p>
+        <h1 id="welcome">Somebody’s Working Christmas Eve</h1>
+        <p class="hero-lead">For the ones who work while the rest of us celebrate.</p>
+        <p>While families gather around the Christmas tree, somebody is still on the clock.</p>
+        <p>From parents working overtime to nurses caring for others, this original country Christmas song honors the hardworking people who make the holidays possible for the rest of us.</p>
+        <p>To everyone working this Christmas Eve, thank you. This song is for you.</p>
         <div class="intro-actions"><a class="button button-copper" href="#music">Browse music videos</a><a class="button button-outline" href="#downloads">Free song downloads</a></div>
       </div>
       <figure class="feature-preview">
-        <div class="feature-player" id="featured-player">
-          <a class="feature-play" href="https://www.youtube.com/watch?v=WcoBp_fkn1U" aria-label="Play Why Do We Use?">
-            <img src="assets/why.jpg" width="1280" height="720" alt="" fetchpriority="high">
+        <div class="feature-player" id="featured-player" data-video-id="LVuf19fH_I8" data-video-title="Somebody’s Working Christmas Eve" data-song="somebodys_working_christmas_eve">
+          <a class="feature-play" href="https://www.youtube.com/watch?v=LVuf19fH_I8" aria-label="Play Somebody’s Working Christmas Eve">
+            <img class="square-art" src="assets/christmas-eve.webp" width="1254" height="1254" alt="" fetchpriority="high">
             <span class="play-mark" aria-hidden="true">▶</span>
           </a>
         </div>
-        <figcaption><span><strong>Why Do We Use?</strong><small>Featured music video</small></span><a href="https://www.youtube.com/watch?v=WcoBp_fkn1U">Watch on YouTube</a></figcaption>
+        <figcaption><span><strong>Somebody’s Working Christmas Eve</strong><small>Official music video · December 10, 2026</small></span><a href="https://www.youtube.com/watch?v=LVuf19fH_I8">Watch on YouTube</a></figcaption>
       </figure>
     </div>
   </section>
   <section class="work wrap" id="music" aria-labelledby="music-heading">
     <div class="section-head"><p class="eyebrow">Original releases</p><h2 id="music-heading">Music videos</h2><p class="section-note">Full songs and a first look at what’s next.</p></div>
-    <div class="cards">
+    <div class="cards music-cards">
+      <a class="video-card" href="https://www.youtube.com/watch?v=LVuf19fH_I8"><img class="square-art" src="assets/christmas-eve.webp" width="1254" height="1254" alt="" loading="lazy"><div><p class="eyebrow">Official music video</p><h3>Somebody’s Working Christmas Eve</h3><p>An original country Christmas song for everyone working through the holidays.</p></div></a>
       <a class="video-card" href="https://www.youtube.com/watch?v=WcoBp_fkn1U"><img src="assets/why.jpg" width="1280" height="720" alt="" loading="lazy"><div><p class="eyebrow">Official music video</p><h3>Why Do We Use?</h3><p>A song about addiction, the people it touches, and the hope of coming home.</p></div></a>
       <a class="video-card" href="https://www.youtube.com/watch?v=DBmczuHYCWU"><img src="assets/keep.jpg" width="1280" height="720" alt="" loading="lazy"><div><p class="eyebrow">Official music video</p><h3>Keep Us That Way</h3><p>A song about division and what happens when we see the person on the other side.</p></div></a>
       <article class="video-card bills-card">
@@ -244,7 +248,10 @@ if (Date.now() < Date.parse("2027-01-01T00:00:00-06:00")) {
     if(!optedIn) return;
     const link = event.target.closest?.("a");
     if(!link) return;
-    if(link.matches(".feature-play, .feature-preview figcaption a")) send("event","music_play_click",{send_to:id,song:"why_do_we_use"});
+    if(link.matches(".feature-play, .feature-preview figcaption a")) {
+      const song = get("featured-player")?.dataset.song;
+      if(song) send("event","music_play_click",{send_to:id,song});
+    }
     if(songs.has(link.href)) send("event","song_download_click",{send_to:id,song:songs.get(link.href)});
   },true);
   if (choice==="allow") start();

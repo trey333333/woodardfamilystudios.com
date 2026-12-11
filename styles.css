@@ -95,3 +95,9 @@ h3{font-size:clamp(2.3rem,4vw,4.2rem)}.feature-copy>p:not(.eyebrow){margin:1.1re
   .download-list a{flex-direction:row;gap:.5rem;align-items:center;justify-content:space-between}
 }
 @media(max-width:350px){.download-list a{align-items:flex-start;flex-direction:column;gap:0}}
+
+.christmas-feature h1{font-size:clamp(2.65rem,5.3vw,4.65rem)}
+.feature-player:has(.square-art),.feature-play:has(.square-art),.feature-preview img.square-art{aspect-ratio:1}
+.feature-preview img.square-art,.video-card img.square-art{object-fit:contain;background:#0b0f10}
+.music-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){.music-cards{grid-template-columns:1fr}}
