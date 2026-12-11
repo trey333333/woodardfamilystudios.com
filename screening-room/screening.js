@@ -92,12 +92,13 @@ profileName.addEventListener('input', () => profileName.setCustomValidity(''));
 profileFields.append(profileTitle, profileHint, nameLabel, profileName);
 feedback.prepend(profileFields);
 
-enter.onclick = () => {
+function showSignIn() {
   enter.hidden = true;
   signIn.hidden = false;
   showCode.hidden = false;
   byId('email').focus();
-};
+}
+enter.onclick = showSignIn;
 
 signIn.onsubmit = async (event) => {
   event.preventDefault();
@@ -363,6 +364,8 @@ if (ticket !== null && !validTicket) {
     ? 'This sign-in link is invalid or has expired. Request a fresh link below.'
     : 'Your sign-in link could not be opened. Request a fresh link below.';
   byId('email').focus();
+} else if (validTicket) {
+  showSignIn();
 } else {
   enter.disabled = false;
 }
