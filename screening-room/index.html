@@ -36,11 +36,12 @@
 <body>
   <main>
     <header><p>Woodard Family Studios Presents</p><h1>WFS Screening Room</h1></header>
-    <button id="enter" type="button" disabled>Enter the Screening Room</button>
+    <button id="enter" type="button" disabled>Sign in</button>
     <form id="sign-in" hidden>
       <label for="email">Email address on your invitation</label>
       <input id="email" type="email" required autocomplete="email">
-      <button>Send sign-in email</button>
+      <p>Use the email address that received your invitation. We’ll email you a secure sign-in link.</p>
+      <button>Sign in</button>
     </form>
     <form id="code-sign-in" hidden>
       <p>If the ticket button brought you back here, use the one-time code from your newest sign-in email.</p>
@@ -85,6 +86,6 @@
       <p>Invitation requests open in your email app. The studio reviews each request.</p>
     </footer>
   </main>
-  <script src="screening.js?v=code-1" type="module"></script>
+  <script src="screening.js?v=preview-sign-in-1" type="module"></script>
 </body>
 </html>
