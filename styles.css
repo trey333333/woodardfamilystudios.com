@@ -96,8 +96,41 @@ h3{font-size:clamp(2.3rem,4vw,4.2rem)}.feature-copy>p:not(.eyebrow){margin:1.1re
 }
 @media(max-width:350px){.download-list a{align-items:flex-start;flex-direction:column;gap:0}}
 
-.christmas-feature h1{font-size:clamp(2.65rem,5.3vw,4.65rem)}
+
 .feature-player:has(.square-art),.feature-play:has(.square-art),.feature-preview img.square-art{aspect-ratio:1}
 .feature-preview img.square-art,.video-card img.square-art{object-fit:contain;background:#0b0f10}
 .music-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:700px){.music-cards{grid-template-columns:1fr}}
+
+/* Studio stage */
+:root{--ink:#100f11;--teal:#20191a;--paper:#fff3db;--muted:#ddcfc3;--copper:#ffb65d;--line:#503c33}
+.bar{background:#100f11;border-top:3px solid #ff673c;border-bottom:1px solid #ffffff21}
+.brand img{border-radius:50%;outline:1px solid #ffba6777}
+.bar nav a{font-weight:650}
+.mast{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 82% 44%,#a53017 0,transparent 47%),linear-gradient(120deg,#120f13 18%,#311719 68%,#190f11);border-bottom:1px solid #ffad644d}
+.mast:before{content:"";position:absolute;z-index:-1;width:min(79vw,67rem);aspect-ratio:1;top:49%;left:75%;transform:translate(-50%,-50%);border-radius:50%;background:repeating-radial-gradient(circle,#ffc39424 0 1px,transparent 1.5px 6px);mask-image:radial-gradient(circle,#000 34%,transparent 70%)}
+.mast:after{content:"";display:block;height:5px;background:linear-gradient(90deg,#ff613b 0 33%,#ffb65d 33% 66%,#ffe4b6 66%)}
+.intro-copy{min-width:0;container-type:inline-size}
+.intro-copy h1{font:900 15.5cqw/.99 'Arial Black',Arial,sans-serif;letter-spacing:-.055em;text-transform:uppercase;text-wrap:initial}
+.intro-copy h1 span{display:block;white-space:nowrap;color:#ffb65d;font-size:.91em;font-style:italic}
+.intro .hero-lead{color:#f6e4d5;font-size:clamp(1rem,1.45vw,1.16rem);line-height:1.55;max-width:41ch}
+.intro-copy .eyebrow{display:flex;gap:.75rem;align-items:center;letter-spacing:.13em;font-size:.75rem;margin-bottom:1rem}
+.intro-copy .eyebrow:before{content:"";width:2.2rem;height:1.35rem;background:linear-gradient(90deg,#ff673c,#ffc15c);clip-path:polygon(0 40%,8% 40%,8% 60%,0 60%,0 40%,16% 40%,16% 20%,24% 20%,24% 80%,16% 80%,16% 40%,32% 40%,32% 0,40% 0,40% 100%,32% 100%,32% 40%,48% 40%,48% 28%,56% 28%,56% 72%,48% 72%,48% 40%,64% 40%,64% 10%,72% 10%,72% 90%,64% 90%,64% 40%,80% 40%,80% 30%,88% 30%,88% 70%,80% 70%,80% 40%)}
+.feature-preview{background:#161215;border:1px solid #ffc99775;border-radius:12px;box-shadow:0 20px 46px #08050788;overflow:hidden}
+.play-mark{background:#ffb65d;color:#211411;border:3px solid #fff0d1;box-shadow:0 4px 24px #0009}
+.feature-play:hover .play-mark{background:#fff0d1}
+.button,.download-list li a,.channel-card{border-radius:7px}
+.intro-actions .button{font-size:.92rem;padding:.78rem 1rem}
+.intro-actions .subscribe::before{content:"";width:0;height:0;border-block:5px solid transparent;border-left:8px solid white;margin-right:.6rem}
+h2{font:850 clamp(2.1rem,4.3vw,3.9rem)/1.06 var(--sans);letter-spacing:-.055em}
+#watch-next h2{display:flex;align-items:center;gap:1rem;font-size:clamp(1.7rem,3vw,2.35rem)}
+#watch-next h2:after{content:"";flex:1;height:1px;background:var(--line)}
+.video-card,.series,.download-list li a{background:#1e191a}
+.video-card{border-color:#ffffff20;border-radius:12px;transition:border-color .2s,background .2s}
+.video-card:hover,.video-card:focus-within{background:#2a1e1b;border-color:var(--copper)}
+.video-card h3{font-weight:700;letter-spacing:-.035em}
+.video-card .eyebrow{font-size:.76rem;letter-spacing:.13em}
+.next-video h3{font-style:italic}
+@media(min-width:851px){.intro{grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:4%;padding-block:clamp(3rem,5vw,5rem)}.wrap{width:min(1220px,calc(100% - 5rem))}.bar{padding-inline:max(2.5rem,calc((100% - 1220px)/2))}}
+@media(max-width:850px){.intro{grid-template-columns:1fr;gap:1.6rem}.intro-copy h1{font-size:min(15.5cqw,5rem)}.intro .hero-lead{max-width:52ch}.intro-actions .button{flex:auto;padding:.7rem .55rem;font-size:.87rem}.mast:before{width:145vw;top:68%}}
+@media(max-width:520px){.bar nav{width:100%;justify-content:space-between;gap:.25rem;flex-wrap:wrap}.bar nav a{font-size:.81rem}.intro-copy .eyebrow{font-size:.68rem}.intro-actions .button{font-size:.82rem}.feature-preview figcaption{font-size:.86rem}.video-card>div{padding:1rem}}
